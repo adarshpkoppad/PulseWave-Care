@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PulseWave-Care — Contactless Vitals &amp; Care Monitoring</title>
+<meta name="description" content="PulseWave-Care: contactless heart rate, breathing and presence monitoring through WiFi sensing. No camera, no wearable. Synthetic demo — runs with no backend.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="pulse-dot" aria-hidden="true"></span>
+    <div>
+      <h1>PulseWave-Care</h1>
+      <p>Contactless vitals &amp; care monitoring — through WiFi, not wearables</p>
+    </div>
+  </div>
+  <div class="badges">
+    <span class="badge synthetic">SYNTHETIC DEMO DATA</span>
+    <span class="badge">No backend needed</span>
+    <span class="badge">No camera &middot; No wearable</span>
+  </div>
+</header>
+
+<main class="layout">
+  <!-- Left: patient + scenarios -->
+  <section class="card">
+    <h2>Patient</h2>
+    <div id="patientList" class="patients" role="tablist" aria-label="Patients"></div>
+    <div id="patientMeta" class="meta"></div>
+
+    <h2>Demo scenario</h2>
+    <p class="hint">Tap a scenario to show judges what the system catches. Data is simulated for the demo; the sensing pipeline in this repo is the RuView WiFi platform.</p>
+    <div class="scenarios">
+      <button data-scenario="normal" class="sc-btn active">Normal</button>
+      <button data-scenario="exertion" class="sc-btn">Exertion — fast heart rate</button>
+      <button data-scenario="lowspo2" class="sc-btn">Low SpO&#8322;</button>
+      <button data-scenario="fall" class="sc-btn">Fall / no movement</button>
+    </div>
+    <div id="scenarioNote" class="note">Resting, stable. All vitals in range.</div>
+
+    <h2>Ward — presence by room</h2>
+    <p class="hint">Presence from WiFi sensing (RuView): who is in which room, without a camera.</p>
+    <div id="rooms" class="rooms"></div>
+  </section>
+
+  <!-- Centre: vitals + waveforms -->
+  <section class="card vitals-card">
+    <div class="vitals-head">
+      <h2>Live vitals — <span id="liveName">—</span></h2>
+      <span id="liveStatus" class="status ok">● STABLE</span>
+    </div>
+    <div class="vitals">
+      <div class="vital"><span class="label">Heart rate</span><span class="value"><b id="hr">—</b><small>bpm</small></span><span class="range">60–100 normal</span></div>
+      <div class="vital"><span class="label">SpO&#8322;</span><span class="value"><b id="spo2">—</b><small>%</small></span><span class="range">95–100 normal</span></div>
+      <div class="vital"><span class="label">Breathing</span><span class="value"><b id="rr">—</b><small>/min</small></span><span class="range">12–20 normal</span></div>
+      <div class="vital"><span class="label">Blood pressure</span><span class="value"><b id="bp">—</b><small>mmHg</small></span><span class="range">&lt;120/80 normal</span></div>
+      <div class="vital"><span class="label">Temperature</span><span class="value"><b id="temp">—</b><small>°C</small></span><span class="range">36.5–37.5 normal</span></div>
+      <div class="vital"><span class="label">Movement</span><span class="value"><b id="move">—</b></span><span class="range" id="moveRange">last move just now</span></div>
+    </div>
+
+    <div class="waves">
+      <figure><figcaption>ECG — heart rhythm</figcaption><canvas id="ecg" width="640" height="140"></canvas></figure>
+      <figure><figcaption>PPG — pulse wave (SpO&#8322; signal)</figcaption><canvas id="ppg" width="640" height="110"></canvas></figure>
+      <figure><figcaption>Breathing — chest motion from WiFi CSI</figcaption><canvas id="resp" width="640" height="90"></canvas></figure>
+    </div>
+    <p class="hint">Waveforms are drawn live from the simulated vitals above. In the real system these come from WiFi Channel State Information — see <code>firmware/</code> and <code>v2/</code> in this repo.</p>
+  </section>
+
+  <!-- Right: alerts + log -->
+  <section class="card">
+    <h2>Alerts</h2>
+    <div id="alerts" class="alerts"><p class="hint">No active alerts.</p></div>
+    <h2>Event log</h2>
+    <ol id="log" class="log" reversed></ol>
+    <button id="clearLog" class="ghost">Clear log</button>
+
+    <h2>How it works</h2>
+    <ol class="how">
+      <li><b>WiFi fills the room.</b> An ESP32 sensor reads Channel State Information (CSI).</li>
+      <li><b>Motion disturbs the signal.</b> Breathing, heartbeat and falls change CSI in measurable ways.</li>
+      <li><b>PulseWave turns it into vitals.</b> Heart rate, breathing rate, presence and fall / no-movement alerts — no camera, no wearable, works in the dark, through walls.</li>
+      <li><b>Care team sees it here.</b> One screen per ward, with alerts when anything leaves its safe range.</li>
+    </ol>
+    <h2>2-minute demo script</h2>
+    <ol class="how">
+      <li>Open this page — vitals are already live.</li>
+      <li>Tap <b>Exertion</b> — heart rate climbs, alert fires.</li>
+      <li>Tap <b>Low SpO&#8322;</b> — SpO&#8322; drops below 92%, alert fires.</li>
+      <li>Tap <b>Fall / no movement</b> — movement stops, fall alert fires.</li>
+      <li>Tap <b>Normal</b> — everything recovers, alerts clear.</li>
+    </ol>
+  </section>
+</main>
+
+<footer>
+  <p><b>PulseWave-Care</b> — Build 2036 (Hack2Skill × TiE Global Summit 2026, Indore). Built on the RuView WiFi DensePose sensing platform in this repository (<code>README.md</code>, <code>ui/mobile/</code>, <code>firmware/</code>, <code>v2/</code>). All numbers on this page are <b>synthetic demo data</b> — not measured from a real person and not a medical device. For real use it needs clinical validation.</p>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>
